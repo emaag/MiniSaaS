@@ -1,0 +1,43 @@
+// Prisma ORM configuration
+// Using prisma-client-js generator to produce a type-safe query builder
+// that integrates with TypeScript for compile-time safety across all DB operations.
+generator client {
+  provider = "prisma-client-js"
+}
+
+// PostgreSQL via Supabase — managed database with connection pooling.
+// The datasource URL is environment-driven, loaded from .env at runtime.
+// Supabase provides both a direct connection URL and a pooled connection URL;
+// we use the pooled URL (port 6543) for serverless-friendly connection handling.
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// User model serves dual purpose: authentication subject and project assignment target.
+// Using CUID for IDs instead of auto-increment to avoid exposing record counts
+// and to support future distributed ID generation if needed.
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique  // Enforced at DB level — used as login identifier
+  password  String              // Stored as bcrypt hash, never plaintext
+  projects  Project[]           // One-to-many: a user can be assigned multiple projects
+  createdAt DateTime  @default(now())
+}
+
+// Project is the core domain entity of the dashboard.
+// Status stored as String for flexibility — the application layer enforces valid values.
+model Project {
+  id           String   @id @default(cuid())
+  name         String
+  description  String
+  status       String   @default("active")   // One of: "active", "on_hold", "completed"
+  deadline     DateTime
+  budget       Float                          // Stored in USD, formatted on the frontend
+  assignedTo   User     @relation(fields: [assignedToId], references: [id])
+  assignedToId String                         // FK to User — every project must have an assignee
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt            // Auto-updated by Prisma on every write
+}
