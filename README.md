@@ -241,3 +241,17 @@ src/
 - **Supabase free tier:** Limited to 500MB storage and 2 concurrent connections. Sufficient for demo/review purposes.
 - **No pagination:** The project list loads all records. Fine for the demo dataset (12 projects) but would need cursor-based pagination for larger datasets.
 - **No password reset:** The auth system supports login only. A production system would add password reset, email verification, and account management.
+
+## Closing Thoughts
+
+This project was built as a full-stack developer task to demonstrate competence across the entire stack — from database design and API architecture to responsive UI and deployment infrastructure.
+
+A few things I'd highlight about the approach:
+
+- **Prisma as the abstraction layer** turned out to be one of the best decisions. It let me develop locally against Supabase PostgreSQL, deploy to shared hosting with SQLite, and run Docker against the same Supabase instance — all without changing a single line of application code. The schema is the contract, and the provider is just configuration.
+
+- **Next.js App Router** with the server/client component split gave me auth protection "for free" — the dashboard page checks the session server-side before any client code runs, which means there's no flash of unauthenticated content and no client-side auth race conditions.
+
+- **The deployment story** was the hardest part. Shared hosting with CloudLinux Passenger doesn't play nicely with Next.js or NextAuth under a subpath. Moving to a subdomain solved the auth routing issue, and falling back to SQLite solved the blocked outbound PostgreSQL ports. The lesson: know your hosting constraints early and design around them.
+
+If I had more time, I'd add pagination with cursor-based navigation, role-based access control (admin vs viewer), and real-time updates via WebSocket or Server-Sent Events. But for a dashboard that needs to list, filter, search, and CRUD projects — this covers the brief and then some.
