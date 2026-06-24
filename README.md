@@ -4,7 +4,7 @@ A full-stack project management dashboard built with Next.js, Tailwind CSS, Pris
 
 ## Live Demo
 
-> **URL:** [https://minisaas.statichex.dev](https://minisaas.statichex.dev) *(deployment in progress)*
+> **URL:** [https://minisaas.statichex.dev](https://minisaas.statichex.dev)
 >
 > **Login:** `admin@minisaas.com` / `password123`
 
@@ -188,12 +188,9 @@ src/
 | `npm run db:seed` | Seed the database |
 | `npm run db:reset` | Reset and re-seed database |
 
-## TODO
-
-- [ ] Deploy live demo to `minisaas.statichex.dev` (subdomain configured, pending Node.js app setup on hosting server)
-
 ## Known Limitations
 
+- **Live site uses SQLite:** The shared hosting (Namecheap) blocks outbound PostgreSQL connections, so the live demo at `minisaas.statichex.dev` uses a local SQLite database. Local development and Docker use Supabase PostgreSQL. The app code is identical — only the Prisma datasource provider and connection string differ.
 - **Supabase free tier:** Limited to 500MB storage and 2 concurrent connections. Sufficient for demo/review purposes.
 - **No pagination:** The project list loads all records. Fine for the demo dataset (12 projects) but would need cursor-based pagination for larger datasets.
 - **No password reset:** The auth system supports login only. A production system would add password reset, email verification, and account management.
