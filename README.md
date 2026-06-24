@@ -8,6 +8,42 @@ A full-stack project management dashboard built with Next.js, Tailwind CSS, Pris
 >
 > **Login:** `admin@minisaas.com` / `password123`
 
+## Requirements Checklist
+
+Based on the [Full-Stack Developer Task](# ) spec:
+
+### Core Requirements
+
+- [x] **List, filter, search, add, and edit projects** — full CRUD with server-side search and status filtering
+- [x] **Project fields:** Status, Deadline, Assigned team member, Budget
+- [x] **React/Next.js + Tailwind CSS** — Next.js 16 (App Router) with Tailwind CSS 4
+- [x] **Responsive table with filtering and search by status** — horizontal scroll on mobile, status dropdown + text search
+- [x] **Modal form to add or edit projects** — single dual-purpose modal component
+- [x] **Node.js with Next.js API routes** — RESTful CRUD endpoints
+- [x] **PostgreSQL** — Supabase (managed PostgreSQL) for local dev and Docker
+- [x] **RESTful endpoints** — GET, POST, PUT, DELETE with proper status codes (200/201/400/401/404/500)
+- [x] **Data seeding from public API** — fetches users from JSONPlaceholder `/users` and projects from `/posts`
+
+### Bonus Points
+
+- [x] **Authentication** — JWT via NextAuth.js v5 with Credentials provider
+- [x] **GitHub version control** — [github.com/emaag/MiniSaaS](https://github.com/emaag/MiniSaaS) with atomic, conventionally-formatted commits
+- [x] **README with setup and usage** — you're reading it
+- [x] **Deployment** — live at [minisaas.statichex.dev](https://minisaas.statichex.dev)
+- [x] **Containerization** — Docker with multi-stage build, single `docker compose up` command
+- [x] **Unit tests** — 61 tests via Vitest + React Testing Library
+
+### Additional Features (beyond spec)
+
+- [x] Column sorting (click any header)
+- [x] Dashboard summary stat cards (total, active, on hold, completed, budget)
+- [x] Budget distribution bar chart by status
+- [x] Toast notifications on CRUD actions
+- [x] CSV export of project data
+- [x] Loading skeleton placeholders
+- [x] Delete confirmation dialog
+- [x] Server actions for secure cookie-based login
+
 ## Tech Stack
 
 | Layer | Technology | Rationale |
@@ -18,21 +54,6 @@ A full-stack project management dashboard built with Next.js, Tailwind CSS, Pris
 | **Auth** | NextAuth.js v5, Credentials provider, JWT sessions | Stateless JWT avoids session storage complexity; credentials provider keeps the demo self-contained (no OAuth setup) |
 | **Testing** | Vitest, React Testing Library | 61 unit tests covering components, types, and API validation |
 | **Containerization** | Docker + Docker Compose | Multi-stage build produces a ~100MB production image |
-
-## Features
-
-- **CRUD Operations:** Create, read, update, and delete projects
-- **Search & Filter:** Case-insensitive server-side search by project name/description, filter by status (active, on hold, completed)
-- **Column Sorting:** Click any table header to sort ascending/descending by name, status, deadline, assignee, or budget
-- **Dashboard Stats:** Summary cards showing total projects, counts by status, and total budget
-- **Budget Chart:** Horizontal bar chart showing budget distribution by status
-- **Export CSV:** Download the current project list as a CSV file
-- **Loading Skeletons:** Animated placeholder UI while data loads for polished perceived performance
-- **Toast Notifications:** Visual feedback on create, update, and delete operations
-- **Responsive Design:** Mobile-friendly table with horizontal scroll, stacked filter controls on small screens
-- **Authentication:** JWT-based login with server-side session checks on protected routes and API endpoints
-- **Data Seeding:** Seed data fetched from [JSONPlaceholder API](https://jsonplaceholder.typicode.com) — users from `/users`, projects derived from `/posts`
-- **Supabase Integration:** Managed PostgreSQL with connection pooling via Supabase
 
 ## Quick Start
 
@@ -93,6 +114,24 @@ Browser ──> Next.js Server Component (auth check) ──> Client Component (
 - **Server Actions for Login:** Login uses a Next.js server action instead of client-side `signIn()` from next-auth/react. This handles cookies natively server-side, avoiding CSRF and cross-origin issues.
 - **Per-Route Auth:** Each API route independently checks `auth()` rather than relying on middleware, providing explicit security at the route level.
 - **Prisma Singleton:** A global Prisma client instance prevents connection exhaustion during Next.js hot reloads in development.
+
+## Technical Tradeoffs
+
+### Database: PostgreSQL (Supabase) vs SQLite on the live site
+
+The spec calls for PostgreSQL, which is used for local development and Docker via Supabase. However, the shared hosting provider (Namecheap) blocks outbound connections on PostgreSQL ports (5432 and 6543), making it impossible to reach Supabase from the live server.
+
+**Decision:** The live demo at `minisaas.statichex.dev` uses SQLite as a drop-in replacement. Prisma's database abstraction makes this seamless — the application code is identical across all environments. Only the datasource provider (`postgresql` vs `sqlite`) and connection string in `.env` differ. This tradeoff was made to deliver a working live demo within the hosting constraints while keeping the development stack on PostgreSQL as specified.
+
+**Why not switch everything to SQLite?** PostgreSQL is the better choice for production — it handles concurrent writes, has richer query capabilities (e.g., native `ILIKE` for case-insensitive search), and Supabase provides managed backups, connection pooling, and a dashboard. SQLite is fine for a single-user demo but wouldn't scale to a real multi-user SaaS.
+
+### NextAuth v5 (beta) on shared hosting
+
+NextAuth v5 is the latest Auth.js integration for Next.js App Router, but it's still in beta. On shared hosting with Phusion Passenger, the auth URL parsing breaks when the app runs under a subpath (e.g., `/minisaas`). The solution was to deploy under a subdomain (`minisaas.statichex.dev`) where the app runs at root — no subpath parsing issues.
+
+### Standalone build vs full deployment
+
+Next.js `output: "standalone"` produces a minimal self-contained build for Docker. On the shared hosting, the CloudLinux Node.js selector manages dependencies through a virtual environment, so the live site uses the venv's `next` package with the standalone build's `.next` output — a hybrid approach that satisfies both the hosting infrastructure and the build optimization.
 
 ## API Endpoints
 
@@ -190,7 +229,7 @@ src/
 
 ## Known Limitations
 
-- **Live site uses SQLite:** The shared hosting (Namecheap) blocks outbound PostgreSQL connections, so the live demo at `minisaas.statichex.dev` uses a local SQLite database. Local development and Docker use Supabase PostgreSQL. The app code is identical — only the Prisma datasource provider and connection string differ.
+- **Live site uses SQLite:** The shared hosting blocks outbound PostgreSQL connections (see [Technical Tradeoffs](#technical-tradeoffs) above).
 - **Supabase free tier:** Limited to 500MB storage and 2 concurrent connections. Sufficient for demo/review purposes.
 - **No pagination:** The project list loads all records. Fine for the demo dataset (12 projects) but would need cursor-based pagination for larger datasets.
 - **No password reset:** The auth system supports login only. A production system would add password reset, email verification, and account management.
