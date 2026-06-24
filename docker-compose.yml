@@ -1,0 +1,18 @@
+# Docker Compose configuration for containerized deployment.
+#
+# The app connects to Supabase PostgreSQL — the same managed database used
+# in local development and production. Pass your Supabase connection strings
+# via the environment variables below or a .env file.
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - NEXTAUTH_SECRET=change-me-in-production
+      - NEXTAUTH_URL=http://localhost:3000
+      - AUTH_TRUST_HOST=true
+    restart: unless-stopped
