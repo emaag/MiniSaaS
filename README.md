@@ -78,19 +78,27 @@ Open [http://localhost:3000](http://localhost:3000) and sign in with `admin@mini
 
 ### Option 2: Docker
 
-**Prerequisites:** Docker, Docker Compose, and a configured `.env` file (see Environment Variables)
+**Prerequisites:** Docker, Docker Compose, and a [Supabase](https://supabase.com) account (free tier)
 
 ```bash
 cp .env.example .env
-# Edit .env with your Supabase connection strings
+# Edit .env with your Supabase connection strings (see Environment Variables below)
 docker compose up --build
 ```
 
-The app starts at [http://localhost:3000](http://localhost:3000). Sign in with `admin@minisaas.com` / `password123`.
+The app starts at [http://localhost:3000](http://localhost:3000). If this is your first time running the app and the Supabase database is empty, you'll need to run the migration and seed:
 
-No local Node.js or npm required — only Docker and a Supabase database connection.
+```bash
+# Run migration and seed inside the container
+docker compose exec app npx prisma migrate deploy
+docker compose exec app npx tsx prisma/seed.ts
+```
 
-> **Note:** If you previously ran the app locally on the same port, your browser may still have a valid session cookie and log you in automatically.
+Sign in with `admin@minisaas.com` / `password123`.
+
+No local Node.js or npm required — only Docker and a Supabase database connection. The container connects to the same remote PostgreSQL database used in local development.
+
+> **Note:** If you previously ran the app locally on the same port, your browser may still have a valid session cookie and log you in automatically. If you already ran `prisma migrate` and `prisma db seed` during local development, the database is already set up and the Docker container will use it as-is.
 
 ### Option 3: Live Demo
 

@@ -1,8 +1,5 @@
-# Docker Compose configuration for containerized deployment.
-#
-# The app connects to Supabase PostgreSQL — the same managed database used
-# in local development and production. Pass your Supabase connection strings
-# via the environment variables below or a .env file.
+# Connects to Supabase PostgreSQL via .env file.
+# First run: docker compose exec app npx prisma migrate deploy && docker compose exec app npx tsx prisma/seed.ts
 
 services:
   app:
