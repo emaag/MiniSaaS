@@ -2,6 +2,8 @@
 
 A project management dashboard built with Next.js 16, Tailwind CSS 4, Prisma, PostgreSQL (Supabase) and NextAuth.js.
 
+![The MiniSaaS dashboard with project totals, budget by status and a project table](docs/screenshot.png)
+
 ## Features
 
 - List, filter, search, add and edit projects (status, deadline, assignee, budget)
