@@ -2,35 +2,10 @@
 
 **A full-stack project management dashboard built with Next.js, Tailwind CSS, Prisma, Supabase, and NextAuth.js.**
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?logo=tailwind-css&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-61%20passing-brightgreen)
+## Features
 
-**Live demo:** [minisaas.statichex.dev](https://minisaas.statichex.dev) — login `admin@minisaas.com` / `password123`
-
-### Status at a glance
-
-| Requirement | State |
-|-------------|-------|
-| List, filter, search, add, edit projects (full CRUD) | ✅ Implemented |
-| Project fields: Status, Deadline, Assigned member, Budget | ✅ Implemented |
-| React/Next.js + Tailwind CSS (Next.js 16 App Router, Tailwind 4) | ✅ Implemented |
-| Responsive table with filtering/search | ✅ Implemented |
-| Modal form to add/edit projects | ✅ Implemented |
-| Node.js/Next.js API routes | ✅ Implemented |
-| PostgreSQL (Supabase) | ✅ Implemented |
-| RESTful endpoints (200/201/400/401/404/500) | ✅ Implemented |
-| Data seeding from public API (JSONPlaceholder) | ✅ Implemented |
-| Authentication (NextAuth.js v5, JWT) | ✅ Bonus |
-| GitHub version control | ✅ Bonus |
-| README with setup and usage | ✅ Bonus |
-| Deployment (live demo) | ✅ Bonus |
-| Containerization (Docker) | ✅ Bonus |
-| Unit tests (61 via Vitest) | ✅ Bonus |
-
-### Additional features (beyond spec)
-
+- List, filter, search, add and edit projects (status, deadline, assignee, budget)
+- Sign-in with NextAuth.js, and Docker support
 - Column sorting (click any header)
 - Dashboard summary stat cards (total, active, on hold, completed, budget)
 - Budget distribution bar chart by status
@@ -53,7 +28,6 @@
 - [Database Schema](#database-schema)
 - [Available Scripts](#available-scripts)
 - [Known Limitations](#known-limitations)
-- [Closing Thoughts](#closing-thoughts)
 
 ## Tech Stack
 
@@ -110,10 +84,6 @@ No local Node.js or npm required — only Docker and a Supabase database connect
 
 > **Note:** If you previously ran the app locally on the same port, your browser may still have a valid session cookie and log you in automatically. If you already ran `prisma migrate` and `prisma db seed` during local development, the database is already set up and the Docker container will use it as-is.
 
-### Option 3: Live Demo
-
-Visit [https://minisaas.statichex.dev](https://minisaas.statichex.dev) and log in with `admin@minisaas.com` / `password123`.
-
 ## Environment Variables
 
 | Variable | Description | Example |
@@ -142,21 +112,21 @@ Browser ──> Next.js Server Component (auth check) ──> Client Component (
 
 ## Technical Tradeoffs
 
-### Database: PostgreSQL (Supabase) vs SQLite on the live site
+### Database: PostgreSQL (Supabase) vs SQLite on shared hosting
 
-The spec calls for PostgreSQL, which is used for local development and Docker via Supabase. However, the shared hosting provider (Namecheap) blocks outbound connections on PostgreSQL ports (5432 and 6543), making it impossible to reach Supabase from the live server.
+The spec calls for PostgreSQL, which is used for local development and Docker via Supabase. However, the shared hosting provider (Namecheap) blocks outbound connections on PostgreSQL ports (5432 and 6543), making it impossible to reach Supabase from that server.
 
-**Decision:** the live demo at `minisaas.statichex.dev` uses SQLite as a drop-in replacement. Prisma's database abstraction makes this seamless — the application code is identical across all environments. Only the datasource provider (`postgresql` vs `sqlite`) and connection string in `.env` differ.
+**Decision:** the shared-hosting deployment used SQLite as a drop-in replacement. Prisma's database abstraction makes this seamless — the application code is identical across all environments. Only the datasource provider (`postgresql` vs `sqlite`) and connection string in `.env` differ.
 
 **Why not switch everything to SQLite?** PostgreSQL is the better choice for production — it handles concurrent writes, has richer query capabilities (e.g., native `ILIKE` for case-insensitive search), and Supabase provides managed backups, connection pooling, and a dashboard. SQLite is fine for a single-user demo but wouldn't scale to a real multi-user SaaS.
 
 ### NextAuth v5 (beta) on shared hosting
 
-NextAuth v5 is the latest Auth.js integration for Next.js App Router, but it's still in beta. On shared hosting with Phusion Passenger, the auth URL parsing breaks when the app runs under a subpath (e.g., `/minisaas`). The solution was to deploy under a subdomain (`minisaas.statichex.dev`) where the app runs at root — no subpath parsing issues.
+NextAuth v5 is the latest Auth.js integration for Next.js App Router, but it's still in beta. On shared hosting with Phusion Passenger, the auth URL parsing breaks when the app runs under a subpath (e.g., `/minisaas`). The solution was to deploy under a subdomain where the app runs at root — no subpath parsing issues.
 
 ### Standalone build vs full deployment
 
-Next.js `output: "standalone"` produces a minimal self-contained build for Docker. On the shared hosting, the CloudLinux Node.js selector manages dependencies through a virtual environment, so the live site uses the venv's `next` package with the standalone build's `.next` output — a hybrid approach that satisfies both the hosting infrastructure and the build optimization.
+Next.js `output: "standalone"` produces a minimal self-contained build for Docker. On the shared hosting, the CloudLinux Node.js selector manages dependencies through a virtual environment, so that deployment used the venv's `next` package with the standalone build's `.next` output — a hybrid approach that satisfies both the hosting infrastructure and the build optimization.
 
 ## API Endpoints
 
@@ -243,19 +213,7 @@ src/
 
 ## Known Limitations
 
-- **Live site uses SQLite** — the shared hosting blocks outbound PostgreSQL connections (see [Technical Tradeoffs](#technical-tradeoffs) above).
+- **Shared hosting needs SQLite** — the host blocks outbound PostgreSQL connections (see [Technical Tradeoffs](#technical-tradeoffs) above).
 - **Supabase free tier** — limited to 500MB storage and 2 concurrent connections. Sufficient for demo/review purposes.
 - **No pagination** — the project list loads all records. Fine for the demo dataset (12 projects) but would need cursor-based pagination for larger datasets.
 - **No password reset** — the auth system supports login only. A production system would add password reset, email verification, and account management.
-
-## Closing Thoughts
-
-This project was built as a full-stack developer task to demonstrate competence across the entire stack — from database design and API architecture to responsive UI and deployment infrastructure.
-
-A few things worth highlighting about the approach:
-
-- **Prisma as the abstraction layer** turned out to be one of the best decisions. It made it possible to develop locally against Supabase PostgreSQL, deploy to shared hosting with SQLite, and run Docker against the same Supabase instance — all without changing a single line of application code. The schema is the contract, and the provider is just configuration.
-- **Next.js App Router** with the server/client component split gave auth protection "for free" — the dashboard page checks the session server-side before any client code runs, which means there's no flash of unauthenticated content and no client-side auth race conditions.
-- **The deployment story** was the hardest part. Shared hosting with CloudLinux Passenger doesn't play nicely with Next.js or NextAuth under a subpath. Moving to a subdomain solved the auth routing issue, and falling back to SQLite solved the blocked outbound PostgreSQL ports. The lesson: know your hosting constraints early and design around them.
-
-If there were more time, next up would be pagination with cursor-based navigation, role-based access control (admin vs viewer), and real-time updates via WebSocket or Server-Sent Events. But for a dashboard that needs to list, filter, search, and CRUD projects — this covers the brief and then some.
